@@ -39,7 +39,7 @@ export class BikPlayer {
     this.worker = new Worker(new URL("./bik-player-worker.ts", import.meta.url), {
       type: "module",
     });
-    this.worker.onmessage = async (evt) => {
+    this.worker.addEventListener("message", async (evt) => {
       const type: string = evt.data.type;
       const payload = evt.data.payload;
 
@@ -97,7 +97,7 @@ export class BikPlayer {
         default:
           break;
       }
-    };
+    });
   }
 
   async close(): Promise<void> {

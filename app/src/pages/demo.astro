@@ -745,14 +745,15 @@ import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
       }
 
       connectedCallback() {
-        console.log("Connecting...");
         // Create the video player (with the decoder), supplying it with the video canvas.
         const canvas = this.querySelector("#video-canvas") as HTMLCanvasElement | undefined;
         if (canvas) {
           this.#player = new BikPlayer({
             canvas,
             onAspectRatioSet: (ratio) => {
-              this.#videoContainer.style = `aspect-ratio: ${ratio}`;
+              if (this.#videoContainer) {
+                this.#videoContainer.style = `aspect-ratio: ${ratio}`;
+              }
             },
             onUpdateUI: async ({
               currentFrame,
@@ -773,7 +774,7 @@ import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
               }
 
               // Enable the play button and update the overlay if we're now ready to play a video
-              if (this.#toggleBtn.disabled) {
+              if (this.#toggleBtn?.disabled) {
                 this.#toggleBtn.disabled = false;
                 await this.playVideo();
               }
@@ -836,7 +837,8 @@ import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
 
         videoList.addEventListener("click", async (e) => {
           const item = (e?.target as HTMLDivElement | undefined)?.closest(".video-list-item") as
-            HTMLElement | undefined;
+            | HTMLElement
+            | undefined;
           if (item) {
             const videoUrl = item.dataset.videoUrl ?? "";
             const videoOrigin = item.dataset.videoOrigin ?? "";
@@ -864,33 +866,36 @@ import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
       }
 
       disconnectedCallback() {
-        console.log("Disconnecting...");
         this.#player?.close();
       }
 
       // Update display
       updateTimeDisplay() {
-        this.#currentTimeEl.textContent = formatTime(
-          this.#playerState.currentFrame / this.#playerState.targetFps,
-        );
-        this.#durationEl.textContent = formatTime(
-          this.#playerState.totalFrames / this.#playerState.targetFps,
-        );
-        this.#progressFill.style.width = `${(this.#playerState.currentFrame / this.#playerState.totalFrames) * 100}%`;
+        if (this.#currentTimeEl && this.#durationEl && this.#progressFill) {
+          this.#currentTimeEl.textContent = formatTime(
+            this.#playerState.currentFrame / this.#playerState.targetFps,
+          );
+          this.#durationEl.textContent = formatTime(
+            this.#playerState.totalFrames / this.#playerState.targetFps,
+          );
+          this.#progressFill.style.width = `${(this.#playerState.currentFrame / this.#playerState.totalFrames) * 100}%`;
+        }
       }
 
       // Update toggle button appearance
       updateToggleButton() {
-        if (this.#playerState.playing) {
-          this.#toggleBtn.classList.add("btn-stop");
-          this.#toggleBtn.classList.remove("btn-primary");
-          this.#uploadBtn.disabled = true;
-          this.#sampleBtn.disabled = true;
-        } else {
-          this.#toggleBtn.classList.add("btn-primary");
-          this.#toggleBtn.classList.remove("btn-stop");
-          this.#uploadBtn.disabled = false;
-          this.#sampleBtn.disabled = false;
+        if (this.#toggleBtn && this.#uploadBtn && this.#sampleBtn) {
+          if (this.#playerState.playing) {
+            this.#toggleBtn.classList.add("btn-stop");
+            this.#toggleBtn.classList.remove("btn-primary");
+            this.#uploadBtn.disabled = true;
+            this.#sampleBtn.disabled = true;
+          } else {
+            this.#toggleBtn.classList.add("btn-primary");
+            this.#toggleBtn.classList.remove("btn-stop");
+            this.#uploadBtn.disabled = false;
+            this.#sampleBtn.disabled = false;
+          }
         }
       }
 
@@ -902,7 +907,9 @@ import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
         await this.#player?.play();
 
         this.#playerState.playing = true;
-        this.#videoOverlay.style.display = "none";
+        if (this.#videoOverlay) {
+          this.#videoOverlay.style.display = "none";
+        }
         this.updateToggleButton();
         this.updateStatus(
           `Playing: ${this.#playerState.currentVideo}${this.#playerState.currentVideoOrigin ? ` (${this.getVideoOriginLink()})` : ""}`,
@@ -916,16 +923,20 @@ import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
         this.#playerState.playing = false;
         this.#playerState.currentTime = 0;
         this.updateToggleButton();
-        this.#videoOverlay.style.display = "block";
+        if (this.#videoOverlay) {
+          this.#videoOverlay.style.display = "block";
+        }
         this.updateTimeDisplay();
         this.updateStatus(
           `Stopped: ${this.#playerState.currentVideo}${this.#playerState.currentVideoOrigin ? ` (${this.getVideoOriginLink()})` : ""}`,
           false,
         );
 
-        this.#videoOverlayText.innerHTML = `<p>Ready to play: ${this.#playerState.currentVideo}</p>`;
-        if (this.#playerState.currentVideoOrigin) {
-          this.#videoOverlayText.innerHTML += `<p>Video streamed from:</p><p>${this.getVideoOriginLink()}</p>`;
+        if (this.#videoOverlayText) {
+          this.#videoOverlayText.innerHTML = `<p>Ready to play: ${this.#playerState.currentVideo}</p>`;
+          if (this.#playerState.currentVideoOrigin) {
+            this.#videoOverlayText.innerHTML += `<p>Video streamed from:</p><p>${this.getVideoOriginLink()}</p>`;
+          }
         }
       }
 
@@ -954,7 +965,9 @@ import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
       setReadyingVideoState() {
         this.#playerState.currentTime = 0;
         this.#playerState.playing = false;
-        this.#toggleBtn.disabled = true;
+        if (this.#toggleBtn) {
+          this.#toggleBtn.disabled = true;
+        }
 
         this.updateToggleButton();
         this.updateStatus(
@@ -963,7 +976,9 @@ import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
         );
 
         // Update overlay
-        this.#videoOverlayText.innerHTML = "Preparing video...";
+        if (this.#videoOverlayText) {
+          this.#videoOverlayText.innerHTML = "Preparing video...";
+        }
       }
 
       changeVolume(volume: number) {
@@ -972,8 +987,10 @@ import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
 
       // Update status indicator
       updateStatus(message: string, isActive: boolean) {
-        this.#statusIndicator.innerHTML = message;
-        this.#statusIndicator.classList.toggle("active", isActive);
+        if (this.#statusIndicator) {
+          this.#statusIndicator.innerHTML = message;
+          this.#statusIndicator.classList.toggle("active", isActive);
+        }
       }
     }
 
