@@ -6,8 +6,5 @@
   "oxc.enable.oxfmt": true,
   "oxc.enable.oxlint": true,
   "oxc.typeAware": true,
-  "oxc.disableNestedConfig": true,
-  "[astro]": {
-    "editor.defaultFormatter": "esbenp.prettier-vscode"
-  }
+  "oxc.disableNestedConfig": true
 }

@@ -10,6 +10,7 @@ let ctx: OffscreenCanvasRenderingContext2D | null = null;
 let audioWorkletPort: MessagePort | null = null;
 let decoder: BikDecoder | null = null;
 let imageData: ImageData | null = null;
+let useVideoFrameWebAPI: boolean = !!globalThis.VideoFrame;
 let playing: boolean = false;
 let startTime: number | null = null;
 let currentFrame = 0;
@@ -53,7 +54,7 @@ const yuv420PlanarToRgb = (
  *
  * @param evt
  */
-globalThis.onmessage = async (evt) => {
+globalThis.addEventListener("message", async (evt) => {
   const type: string = evt.data.type;
   const payload = evt.data.payload;
 
@@ -119,13 +120,13 @@ globalThis.onmessage = async (evt) => {
       playing = false;
       currentFrame = 0;
       framesPlayed = 0;
-      ctx?.reset();
       audioWorkletPort?.postMessage({
         type: "discardAudioPackets",
         payload: null,
       });
       decoder?.reset();
       ctx?.reset();
+      ctx?.clearRect(0, 0, offscreenCanvas?.width ?? 0, offscreenCanvas?.height ?? 0);
       imageData = null;
       updateUI();
       break;
@@ -133,7 +134,7 @@ globalThis.onmessage = async (evt) => {
     default:
       break;
   }
-};
+});
 
 async function playLoop() {
   if (!playing || !ctx || !decoder) {
@@ -157,7 +158,7 @@ async function playLoop() {
       }
 
       // Use browser built-in YUV->RGB conversion if it's available.
-      if (globalThis.VideoFrame) {
+      if (useVideoFrameWebAPI) {
         const videoFrame = new VideoFrame(frame.yuv, {
           format: decoder.header?.videoFlags.hasAlpha ? "I420A" : "I420",
           colorSpace: { primaries: "smpte170m" },
@@ -167,18 +168,36 @@ async function playLoop() {
           transfer: [frame.yuv.buffer],
         });
         try {
-          await videoFrame.copyTo(imageData.data, {
+          const options = {
             format: "RGBA",
             colorSpace: "srgb",
-          });
+          } as const;
+
+          // If the RGBA target format is not supported then an attempt to get the allocation
+          // size of the output buffer will throw. If that happens, use the fallback
+          // implementation of YUV->RGB frame conversion for this and all subsequent frames.
+          let destFrameSize = 0;
+          try {
+            destFrameSize = videoFrame.allocationSize(options);
+            // eslint-disable-next-line no-unused-vars
+          } catch (_) {}
+          if (destFrameSize !== frame.width * frame.height * 4) {
+            console.warn(
+              "VideoFrame web API does not support the RGBA format; using fallback implementation",
+            );
+            useVideoFrameWebAPI = false;
+          }
+
+          await videoFrame.copyTo(imageData.data, options);
           // eslint-disable-next-line no-unused-vars
         } catch (_) {
-          // ignore errors
         } finally {
           videoFrame.close();
         }
-      } else {
-        // Fallback to unoptimized implementation of YUV->RGB with no alpha support.
+      }
+
+      // Fallback implementation of YUV->RGB with no alpha support.
+      if (!useVideoFrameWebAPI) {
         yuv420PlanarToRgb(frame.yuv, imageData.data, frame.width, frame.height);
       }
     }
@@ -240,6 +259,7 @@ async function playLoop() {
       if (playing) {
         return playLoop();
       }
+      return;
     }, timeToNextFrame);
 
     updateUI();

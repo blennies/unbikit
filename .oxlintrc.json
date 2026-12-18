@@ -2,6 +2,15 @@
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "categories": { "correctness": "error", "perf": "warn", "suspicious": "warn" },
   "options": { "typeAware": true, "typeCheck": true },
+  "overrides": [
+    {
+      "files": ["tests/**/*"],
+      "rules": {
+        // Okay to use await in a loop within tests as test performance is not critical.
+        "eslint/no-await-in-loop": "off"
+      }
+    }
+  ],
   "plugins": [
     "eslint",
     "import",
