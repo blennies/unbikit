@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.11.0](https://github.com/blennies/unbikit/compare/v0.10.7...v0.11.0) (2026-12-18)
+
+### Bug Fixes
+
+- Fix video rendering in Safari/WebKit on the demo site
+  ([#160](https://github.com/blennies/unbikit/issues/160))
+  ([8904bc0](https://github.com/blennies/unbikit/commit/8904bc0dac2286c0874905ed8631cad04dc44b72))
+
+### Maintenance
+
+- Update build dependencies and development flow
+  ([8904bc0](https://github.com/blennies/unbikit/commit/8904bc0dac2286c0874905ed8631cad04dc44b72))
+
 ## [0.10.7](https://github.com/blennies/unbikit/compare/v0.10.6...v0.10.7) (2026-09-08)
 
 ### Maintenance
