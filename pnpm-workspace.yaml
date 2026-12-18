@@ -4,12 +4,16 @@ allowBuilds:
 
 catalog:
   "@astrojs/markdown-satteri": "^0.5.0"
+  "css-what": "8.1.0"
+  "minimatch": "11.0.15"
   "typescript": "^6.0.3"
   "vite": "8.4.4"
 
 minimumReleaseAge: 1440
 
 overrides:
+  "css-what": "catalog:"
+  "minimatch": "catalog:"
   "typescript": "catalog:"
   "vitest>vite": "catalog:"
   "@astrojs/markdown-satteri": "catalog:"
